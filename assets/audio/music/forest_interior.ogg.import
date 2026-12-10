@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://qqkgwejwdn5c"
-path="res://.godot/imported/forest_interior.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"
+path="res://.godot/imported/forest_interior.ogg-b6b85227526c7844a42bbab76380daf3.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/audio/music/forest_interior.ogg"
-dest_files=["res://.godot/imported/forest_interior.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"]
+dest_files=["res://.godot/imported/forest_interior.ogg-b6b85227526c7844a42bbab76380daf3.oggvorbisstr"]
 
 [params]
 

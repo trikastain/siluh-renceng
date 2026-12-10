@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://qqkgwejwdn5c"
-path="res://.godot/imported/spirit_realm.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"
+path="res://.godot/imported/spirit_realm.ogg-f1e0daa8c5b720c96e8b38b955721480.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/audio/music/spirit_realm.ogg"
-dest_files=["res://.godot/imported/spirit_realm.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"]
+dest_files=["res://.godot/imported/spirit_realm.ogg-f1e0daa8c5b720c96e8b38b955721480.oggvorbisstr"]
 
 [params]
 

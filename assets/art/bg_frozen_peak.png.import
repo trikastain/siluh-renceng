@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://df00rwitg1mj8"
-path="res://.godot/imported/bg_frozen_peak.png-ccb338595de5caa6738ad9e72b33f03f.ctex"
+path="res://.godot/imported/bg_frozen_peak.png-0edec016cb8abb95fd679c87541f0b74.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/art/bg_frozen_peak.png"
-dest_files=["res://.godot/imported/bg_frozen_peak.png-ccb338595de5caa6738ad9e72b33f03f.ctex"]
+dest_files=["res://.godot/imported/bg_frozen_peak.png-0edec016cb8abb95fd679c87541f0b74.ctex"]
 
 [params]
 

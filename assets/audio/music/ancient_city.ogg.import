@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://qqkgwejwdn5c"
-path="res://.godot/imported/ancient_city.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"
+path="res://.godot/imported/ancient_city.ogg-cf522525fc3583c4b9356215d62f23ec.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/audio/music/ancient_city.ogg"
-dest_files=["res://.godot/imported/ancient_city.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"]
+dest_files=["res://.godot/imported/ancient_city.ogg-cf522525fc3583c4b9356215d62f23ec.oggvorbisstr"]
 
 [params]
 

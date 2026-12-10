@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://qqkgwejwdn5c"
-path="res://.godot/imported/desert_ruins.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"
+path="res://.godot/imported/desert_ruins.ogg-13e4aaebe72672b4b9d3de47ed899aee.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/audio/music/desert_ruins.ogg"
-dest_files=["res://.godot/imported/desert_ruins.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"]
+dest_files=["res://.godot/imported/desert_ruins.ogg-13e4aaebe72672b4b9d3de47ed899aee.oggvorbisstr"]
 
 [params]
 

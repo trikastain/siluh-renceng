@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://qqkgwejwdn5c"
-path="res://.godot/imported/volcanic.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"
+path="res://.godot/imported/volcanic.ogg-f94f45a8a09c20f80a94ec4c18c24677.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/audio/music/volcanic.ogg"
-dest_files=["res://.godot/imported/volcanic.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"]
+dest_files=["res://.godot/imported/volcanic.ogg-f94f45a8a09c20f80a94ec4c18c24677.oggvorbisstr"]
 
 [params]
 

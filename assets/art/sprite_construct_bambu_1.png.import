@@ -3,7 +3,7 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c51qs5vhuysxk"
-path="res://.godot/imported/sprite_construct_bambu_1.png-9a9971194877c5b56d9a0242d440c30c.ctex"
+path="res://.godot/imported/sprite_construct_bambu_1.png-1dbcf27fce1fc6c527b9fa5384c561cf.ctex"
 metadata={
 "vram_texture": false
 }
@@ -11,7 +11,7 @@ metadata={
 [deps]
 
 source_file="res://assets/art/sprite_construct_bambu_1.png"
-dest_files=["res://.godot/imported/sprite_construct_bambu_1.png-9a9971194877c5b56d9a0242d440c30c.ctex"]
+dest_files=["res://.godot/imported/sprite_construct_bambu_1.png-1dbcf27fce1fc6c527b9fa5384c561cf.ctex"]
 
 [params]
 

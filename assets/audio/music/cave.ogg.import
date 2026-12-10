@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://qqkgwejwdn5c"
-path="res://.godot/imported/cave.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"
+path="res://.godot/imported/cave.ogg-7a360b6b1fedd3ce70c634bfb7b3e4cf.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/audio/music/cave.ogg"
-dest_files=["res://.godot/imported/cave.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"]
+dest_files=["res://.godot/imported/cave.ogg-7a360b6b1fedd3ce70c634bfb7b3e4cf.oggvorbisstr"]
 
 [params]
 

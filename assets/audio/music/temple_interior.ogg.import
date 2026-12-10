@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://qqkgwejwdn5c"
-path="res://.godot/imported/temple_interior.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"
+path="res://.godot/imported/temple_interior.ogg-f199e1b3f13afa8e0eef056955c3c3bd.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/audio/music/temple_interior.ogg"
-dest_files=["res://.godot/imported/temple_interior.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"]
+dest_files=["res://.godot/imported/temple_interior.ogg-f199e1b3f13afa8e0eef056955c3c3bd.oggvorbisstr"]
 
 [params]
 

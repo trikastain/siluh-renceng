@@ -3,12 +3,12 @@
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
 uid="uid://qqkgwejwdn5c"
-path="res://.godot/imported/frozen_peak.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"
+path="res://.godot/imported/frozen_peak.ogg-4ae66b8d63c220ef192481e4c2434409.oggvorbisstr"
 
 [deps]
 
 source_file="res://assets/audio/music/frozen_peak.ogg"
-dest_files=["res://.godot/imported/frozen_peak.ogg-1c0e1751bfcc5bae7f90f71aef206044.oggvorbisstr"]
+dest_files=["res://.godot/imported/frozen_peak.ogg-4ae66b8d63c220ef192481e4c2434409.oggvorbisstr"]
 
 [params]
 
