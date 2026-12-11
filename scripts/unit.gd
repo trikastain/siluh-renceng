@@ -30,6 +30,13 @@ var statuses: Dictionary = {} # id -> {"turns": int, "dmg": int}
 var alive: bool = true
 var guarding: bool = false
 
+var atk_buff := 0
+var def_buff := 0
+var spd_buff := 0
+var guard_boost := 0.0
+var dodge_chance := 0.0
+var buff_turns := 0
+
 var sprite_scale: float = 1.0
 var facing: int = 1
 
@@ -61,6 +68,27 @@ func heal(amount: int) -> int:
 func restore_full() -> void:
 	hp = max_hp
 	qi = max_qi
+
+func apply_buff(p_atk: int, p_def: int, p_spd: int, p_guard: float, p_dodge: float, turns: int) -> void:
+	atk_buff = p_atk
+	def_buff = p_def
+	spd_buff = p_spd
+	guard_boost = p_guard
+	dodge_chance = p_dodge
+	buff_turns = turns
+
+func tick_buff() -> void:
+	if buff_turns > 0:
+		buff_turns -= 1
+	if buff_turns == 0:
+		_clear_buff()
+
+func _clear_buff() -> void:
+	atk_buff = 0
+	def_buff = 0
+	spd_buff = 0
+	guard_boost = 0.0
+	dodge_chance = 0.0
 
 
 func take_damage(amount: int) -> int:
@@ -109,7 +137,7 @@ func tick_statuses() -> int:
 	for key in keys:
 		var s = statuses[key]
 		if s is Dictionary:
-			if key == "poison":
+			if key == "poison" or key == "burn":
 				poison_dmg = maxi(poison_dmg, int(s.get("dmg", 0)))
 			s["turns"] = int(s.get("turns", 0)) - 1
 			if int(s["turns"]) <= 0:

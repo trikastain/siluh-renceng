@@ -9,6 +9,7 @@ var _settings_overlay: PanelContainer
 var _music_slider: HSlider
 var _sfx_slider: HSlider
 var _fullscreen_check: CheckButton
+var _settings_dim: ColorRect
 
 
 func _ready() -> void:
@@ -59,11 +60,37 @@ func _build() -> void:
 	version.position = Vector2(1380, 868)
 	add_child(version)
 
+	# Main menu.
+	var menu := VBoxContainer.new()
+	menu.position = Vector2(620, 560)
+	menu.custom_minimum_size = Vector2(360, 0)
+	menu.add_theme_constant_override("separation", 12)
+	add_child(menu)
+
+	var start := UI.button("MULAI", 26, "primary", 360)
+	start.custom_minimum_size.y = 64
+	start.pressed.connect(_new_game)
+	menu.add_child(start)
+
+	var continue_btn := UI.button("LANJUT", 22, "secondary", 360)
+	continue_btn.custom_minimum_size.y = 56
+	continue_btn.disabled = not FileAccess.file_exists("user://siluh_save.json")
+	continue_btn.pressed.connect(_continue_game)
+	menu.add_child(continue_btn)
+
+	var settings_btn := UI.button("PENGATURAN", 20, "ghost", 360)
+	settings_btn.custom_minimum_size.y = 48
+	settings_btn.pressed.connect(_open_settings)
+	menu.add_child(settings_btn)
+
 	# Settings overlay
 	var dim := ColorRect.new()
 	dim.color = Color(0.01, 0.012, 0.015, 0.72)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	dim.visible = false
+	add_child(dim)
+	_settings_dim = dim
 
 	_settings_overlay = PanelContainer.new()
 	_settings_overlay.set_anchors_preset(Control.PRESET_CENTER)
@@ -121,7 +148,6 @@ func _build() -> void:
 	vb.add_child(close_btn)
 
 	dim.add_child(_settings_overlay)
-	add_child(dim)
 
 	_music_slider.value_changed.connect(func(v):
 		_music_volume = float(v)
@@ -163,19 +189,20 @@ func _open_settings() -> void:
 	var audio = get_node("/root/Audio")
 	if audio:
 		audio.click()
+	if _settings_dim != null:
+		_settings_dim.visible = true
 	if _settings_overlay != null and is_instance_valid(_settings_overlay):
-		_settings_overlay.visible = true
 		_settings_overlay.modulate.a = 0.0
 		var tw := _settings_overlay.create_tween()
 		tw.tween_property(_settings_overlay, "modulate:a", 1.0, 0.18)
-		return
 
 
 func _close_settings() -> void:
 	var audio = get_node("/root/Audio")
 	if audio:
 		audio.click()
+	if _settings_dim != null:
+		_settings_dim.visible = false
 	if _settings_overlay != null and is_instance_valid(_settings_overlay):
-		_settings_overlay.queue_free()
-		_settings_overlay = null
+		_settings_overlay.modulate.a = 0.0
 	_save_settings()
