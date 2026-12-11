@@ -56,11 +56,45 @@ const NODE_POS := {
 	"puncak_tengah": Vector2(1300, 150),
 	"puncak_guha": Vector2(1200, 100),
 	"puncak_boss": Vector2(1100, 80),
-	"akhir": Vector2(760, 590),
+	"api_masuk": Vector2(2180, 980),
+	"api_cerita": Vector2(2380, 1040),
+	"api_kamp": Vector2(2180, 1200),
+	"api_boss": Vector2(2380, 1260),
+	"bambu_masuk": Vector2(1730, 980),
+	"bambu_cerita": Vector2(1930, 1040),
+	"bambu_kamp": Vector2(1730, 1200),
+	"bambu_boss": Vector2(1930, 1260),
+	"kota_masuk": Vector2(1280, 980),
+	"kota_cerita": Vector2(1480, 1040),
+	"kota_kamp": Vector2(1280, 1200),
+	"kota_boss": Vector2(1480, 1260),
+	"roh_masuk": Vector2(830, 980),
+	"roh_cerita": Vector2(1030, 1040),
+	"roh_kamp": Vector2(830, 1200),
+	"roh_boss": Vector2(1030, 1260),
+	"kristal_masuk": Vector2(2180, 1480),
+	"kristal_cerita": Vector2(2380, 1540),
+	"kristal_kamp": Vector2(2180, 1700),
+	"kristal_boss": Vector2(2380, 1760),
+	"hutan_masuk": Vector2(1730, 1480),
+	"hutan_cerita": Vector2(1930, 1540),
+	"hutan_kamp": Vector2(1730, 1700),
+	"hutan_boss": Vector2(1930, 1760),
+	"kuil_masuk": Vector2(1280, 1480),
+	"kuil_cerita": Vector2(1480, 1540),
+	"kuil_kamp": Vector2(1280, 1700),
+	"kuil_boss": Vector2(1480, 1760),
+	"akhir": Vector2(830, 1540),
 }
 
 
 var selected_id: String = "prologu"
+var world: Control
+var pan_layer: ColorRect
+var dragging := false
+var drag_start := Vector2.ZERO
+var drag_world := Vector2.ZERO
+var panned_for := ""
 var node_buttons: Dictionary = {}
 var node_marks: Dictionary = {}
 var node_glows: Dictionary = {}
@@ -85,12 +119,14 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	selected_id = Game.current_node_id
 	_build_background()
+	_build_world()
 	_build_path()
 	_build_nodes()
 	_build_topbar()
 	_build_bottom()
 	_refresh_all()
 	_sync_music()
+	_pan_to_current()
 
 
 func _build_background() -> void:
@@ -114,18 +150,72 @@ func _build_background() -> void:
 	add_child(bottom_shade)
 
 
+func _build_world() -> void:
+	# The world is larger than the viewport so every region can be panned into view.
+	# The pan layer sits below the world: it receives clicks only on empty map space.
+	pan_layer = ColorRect.new()
+	pan_layer.color = Color(0, 0, 0, 0)
+	pan_layer.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pan_layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	pan_layer.gui_input.connect(_on_pan_gui_input)
+	add_child(pan_layer)
+
+	world = Control.new()
+	world.position = Vector2.ZERO
+	world.size = Vector2(2560, 1900)
+	world.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(world)
+
+
+func _on_pan_gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			dragging = mb.pressed
+			if mb.pressed:
+				drag_start = mb.position
+				drag_world = world.position
+			accept_event()
+	elif event is InputEventMouseMotion and dragging and world != null:
+		var mm := event as InputEventMouseMotion
+		var vp := get_viewport_rect().size
+		var min := Vector2(-(world.size.x - vp.x), -(world.size.y - vp.y))
+		world.position = clamp(drag_world + (mm.position - drag_start), min, Vector2.ZERO)
+		accept_event()
+
+
+func _pan_to_current() -> void:
+	if world == null:
+		return
+	var n := Data.node(Game.current_node_id)
+	if n.is_empty():
+		return
+	var pos: Vector2 = NODE_POS.get(String(n.id), Vector2.ZERO)
+	var vp := get_viewport_rect().size
+	var target := pos - Vector2(vp.x * 0.5, vp.y * 0.48)
+	var min := Vector2(-(world.size.x - vp.x), -(world.size.y - vp.y))
+	world.position = clamp(target, min, Vector2.ZERO)
+
+
 func _build_path() -> void:
 	path = MapPath.new()
 	path.set_anchors_preset(Control.PRESET_FULL_RECT)
 	path.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(path)
+	if world != null:
+		world.add_child(path)
+	else:
+		add_child(path)
 
 
 func _build_nodes() -> void:
 	var container := Control.new()
 	container.set_anchors_preset(Control.PRESET_FULL_RECT)
 	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(container)
+	if world != null:
+		container.size = world.size
+		world.add_child(container)
+	else:
+		add_child(container)
 	for n in Data.NODES:
 		var id: String = n.id
 		var pos: Vector2 = NODE_POS.get(id, Vector2(800, 500))
@@ -352,6 +442,9 @@ func _build_bottom() -> void:
 
 
 func _refresh_all() -> void:
+	if Game.current_node_id != panned_for:
+		_pan_to_current()
+		panned_for = Game.current_node_id
 	_refresh_topbar()
 	_refresh_nodes()
 	_refresh_details()
@@ -388,8 +481,11 @@ func _hp_color(ratio: float) -> Color:
 
 func _sync_music() -> void:
 	var n := Data.node(Game.current_node_id)
-	var area_index := clampi(int(n.get("area", 0)), 0, 3)
-	Audio.play_music("area%d" % (area_index + 1), 1.2)
+	var area_index := clampi(int(n.get("area", 0)), 0, Data.AREAS.size() - 1)
+	var track := String(Data.area(area_index).get("theme", "area1"))
+	if not ResourceLoader.exists("res://assets/audio/music/%s.ogg" % track):
+		track = "area1"
+	Audio.play_music(track, 1.2)
 
 
 func _refresh_nodes() -> void:
@@ -519,7 +615,8 @@ func _select_current() -> void:
 
 
 func _bg_for_area(area_index: int) -> Texture2D:
-	var path_name := "res://assets/art/bg_area%d.png" % (clampi(area_index + 1, 1, 4))
+	var theme := String(Data.area(area_index).get("theme", "area1"))
+	var path_name := "res://assets/art/bg_%s.png" % theme
 	if ResourceLoader.exists(path_name):
 		return load(path_name)
 	return load("res://assets/art/bg_title.png")

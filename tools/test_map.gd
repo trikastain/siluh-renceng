@@ -27,10 +27,10 @@ func _ready() -> void:
 	print("AFTER_CLEAR=", Game.current_node_id)
 	print("CLEARED_COUNT=", Game.cleared.size())
 
-	# Smoke-test a boss battle with the new valley enemy and its sprite.
+	# Smoke-test a boss battle with the new lava boss and its sprite.
 	var b := preload("res://screens/battle.gd").new()
-	b.node_id = "penjaga"
-	b.area_index = 3
+	b.node_id = "api_boss"
+	b.area_index = 0
 	add_child(b)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -38,7 +38,8 @@ func _ready() -> void:
 	print("BATTLE_IS_BOSS=", b.is_boss, " ENEMIES=", b.enemies.size())
 	b.queue_free()
 
-	var ok := m.node_buttons.size() == 33 and Game.current_node_id == "akhir" and b.is_boss and b.enemies.size() == 1
+	var ok := m.node_buttons.size() == 61 and Game.current_node_id == "akhir" and b.is_boss and b.enemies.size() == 1
+	print("MAP_WORLD=", m.world.size)
 	for n in Data.NODES:
 		if not MapScreen.NODE_POS.has(String(n.id)):
 			ok = false

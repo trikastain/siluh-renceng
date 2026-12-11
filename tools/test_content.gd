@@ -18,8 +18,30 @@ func expect(cond: bool, msg: String) -> void:
 func _initialize() -> void:
 	var nodes: Array = Data.NODES
 	# Updated expectations for expanded content
-	expect(nodes.size() >= 32, "node count should be >= 32, got %d" % nodes.size())
+	expect(nodes.size() >= 60, "node count should be >= 60, got %d" % nodes.size())
 	expect(Data.AREAS.size() >= 14, "should have >= 14 areas, got %d" % Data.AREAS.size())
+	expect(Data.ENEMIES.size() >= 90, "should have >= 90 enemies, got %d" % Data.ENEMIES.size())
+	expect(Data.SKILLS.size() >= 42, "should have >= 42 skills, got %d" % Data.SKILLS.size())
+	expect(Data.ITEMS.size() >= 29, "should have >= 29 items, got %d" % Data.ITEMS.size())
+	expect(nodes[-1].id == "akhir" and nodes[-1].kind == "final", "final node should be last and use the final dialogue")
+
+	var required_enemies := ["boss_lava", "boss_naga", "boss_dosa", "boss_cahaya", "boss_kristal", "boss_pohon", "boss_pintu", "beast_api_2", "spirit_bambu_2", "spirit_bambu_3", "construct_baja_2", "cultist_baja_2", "spirit_air_2", "spirit_api_2", "construct_tanah_2", "beast_tanah_2", "spirit_tanah_2", "beast_bambu_2", "cultist_tanah_2", "bandit_baja_3"]
+	for eid in required_enemies:
+		expect(Data.ENEMIES.has(eid), "missing enemy " + eid)
+	var required_skills := ["goris_lava", "rongga_naga", "timbang_sejarah", "nyanyian_roh", "ruang_kristal", "mengalir_akar", "mantel_kuil", "fanfar_lava", "derai_bambu", "diam_kuil"]
+	for sid in required_skills:
+		expect(Data.SKILLS.has(sid), "missing skill " + sid)
+	var required_items := ["ramuan_lava", "bunga_naga", "kerang_roh", "batu_kristal", "minyak_bambu", "es_kristal", "darma_hutan", "kunci_kuil"]
+	for iid in required_items:
+		expect(Data.ITEMS.has(iid), "missing item " + iid)
+	var required_nodes := ["api_masuk", "api_cerita", "api_kamp", "api_boss", "bambu_masuk", "bambu_cerita", "bambu_kamp", "bambu_boss", "kota_masuk", "kota_cerita", "kota_kamp", "kota_boss", "roh_masuk", "roh_cerita", "roh_kamp", "roh_boss", "kristal_masuk", "kristal_cerita", "kristal_kamp", "kristal_boss", "hutan_masuk", "hutan_cerita", "hutan_kamp", "hutan_boss", "kuil_masuk", "kuil_cerita", "kuil_kamp", "kuil_boss"]
+	for nid in required_nodes:
+		var found := false
+		for n in nodes:
+			if n.id == nid:
+				found = true
+				break
+		expect(found, "missing node " + nid)
 
 	var seen := {}
 	for n in nodes:

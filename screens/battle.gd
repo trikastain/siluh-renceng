@@ -7,8 +7,8 @@ signal finished(result: Dictionary)
 
 signal command_ready
 
-const SKILL_ORDER := ["basic", "tiger", "mantra", "moon", "moonlight", "prayer", "guard", "sickle", "tebas", "air_sumur", "starfall", "garuda"]
-const ITEM_ORDER := ["ramuan_kecil", "ramuan_besar", "elixir_qi", "bunga_keselamatan", "ramuan_ahli", "kerang_qi", "bunga_bintang"]
+const SKILL_ORDER := ["basic", "tiger", "mantra", "moon", "moonlight", "prayer", "guard", "sickle", "tebas", "air_sumur", "starfall", "garuda", "tsunami", "erupsi", "angin_puas", "besi_tebal", "akar_penghisap", "cahaya_fajar", "api_neraka", "hujan_meteor", "bambu_ajaib", "tanah_bertali", "geyser", "badai_debu", "petir_bambu", "pelangi_qa", "magnetik", "lumpuhkan", "regenerasi", "kloning_bayangan", "tekanan_darah", "hujan_air_tawar", "benteng_abadi", "goris_lava", "rongga_naga", "timbang_sejarah", "nyanyian_roh", "ruang_kristal", "mengalir_akar", "mantel_kuil", "fanfar_lava", "derai_bambu", "diam_kuil"]
+const ITEM_ORDER := ["ramuan_kecil", "ramuan_besar", "elixir_qi", "bunga_keselamatan", "ramuan_ahli", "kerang_qi", "bunga_bintang", "ramuan_mahkota", "elixir_abadi", "bunga_nirwana", "batu_manikam", "air_kehidupan", "ramuan_racun", "kilat_bambu", "perisai_roh", "minyak_api", "esensi_angin", "kristal_es", "jamur_raksasa", "air_mawar", "totem_pelindung", "kunci_gaib", "ramuan_lava", "bunga_naga", "kerang_roh", "batu_kristal", "minyak_bambu", "es_kristal", "darma_hutan", "kunci_kuil"]
 
 const ENEMY_MOVE_MULT := {
 	"slash": 1.0,
@@ -47,6 +47,8 @@ var command_root: PanelContainer
 var action_row: HBoxContainer
 var skill_grid: GridContainer
 var item_grid: GridContainer
+var skill_scroll: ScrollContainer
+var item_scroll: ScrollContainer
 var back_button: Button
 var mode := "action"
 var pending_action: Dictionary = {}
@@ -94,7 +96,11 @@ func _setup_units() -> void:
 		var u := Unit.new(String(ed.get("name", "Musuh")), int(ed.get("hp", 50)), int(ed.get("atk", 10)), int(ed.get("def", 4)), int(ed.get("spd", 8)), false)
 		u.enemy_id = String(eid)
 		u.sprite = String(ed.get("sprite", "bandit"))
-		u.tint = ed.get("tint", Color.WHITE)
+		var tint_val: Variant = ed.get("tint", Color.WHITE)
+		if tint_val is Array and tint_val.size() == 3:
+			u.tint = Color(float(tint_val[0]), float(tint_val[1]), float(tint_val[2]))
+		else:
+			u.tint = tint_val
 		u.boss = bool(ed.get("boss", false))
 		u.exp_reward = int(ed.get("exp", 0))
 		u.gold_reward = int(ed.get("gold", 0))
@@ -306,19 +312,31 @@ func _build_command_ui() -> void:
 	action_row.add_child(hint)
 	action_row.get_child(action_row.get_child_count() - 1).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
+	skill_scroll = ScrollContainer.new()
+	skill_scroll.custom_minimum_size = Vector2(1060, 120)
+	skill_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	skill_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	skill_scroll.visible = false
+	cv.add_child(skill_scroll)
+
 	skill_grid = GridContainer.new()
 	skill_grid.columns = 4
 	skill_grid.add_theme_constant_override("h_separation", 10)
 	skill_grid.add_theme_constant_override("v_separation", 8)
-	skill_grid.visible = false
-	cv.add_child(skill_grid)
+	skill_scroll.add_child(skill_grid)
+
+	item_scroll = ScrollContainer.new()
+	item_scroll.custom_minimum_size = Vector2(1060, 120)
+	item_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	item_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	item_scroll.visible = false
+	cv.add_child(item_scroll)
 
 	item_grid = GridContainer.new()
 	item_grid.columns = 4
 	item_grid.add_theme_constant_override("h_separation", 10)
 	item_grid.add_theme_constant_override("v_separation", 8)
-	item_grid.visible = false
-	cv.add_child(item_grid)
+	item_scroll.add_child(item_grid)
 
 	_build_skill_buttons()
 	_build_item_buttons()
@@ -362,8 +380,8 @@ func _set_mode(new_mode: String) -> void:
 		if c is Button and c != back_button:
 			c.visible = is_action
 	back_button.visible = not is_action
-	skill_grid.visible = new_mode == "skills"
-	item_grid.visible = new_mode == "items"
+	skill_scroll.visible = new_mode == "skills"
+	item_scroll.visible = new_mode == "items"
 	_refresh_skill_buttons()
 	_refresh_item_buttons()
 
@@ -620,14 +638,15 @@ func _turn_start(u: Unit) -> int:
 	var poison: int = u.tick_statuses()
 	if poison > 0:
 		var actual := u.take_damage(poison)
-		_log("%s menderita keracunan: %d damage." % [u.display_name, actual])
+		_log("%s menderita efek: %d damage." % [u.display_name, actual])
 		Audio.poison()
 		Fx.float_text(label_layer, _unit_center(u), "-%d" % actual, Color("b8e0a0"), 22)
 		if not u.alive:
-			_log("%s tumbang karena keracunan." % u.display_name)
+			_log("%s tumbang karena efek." % u.display_name)
 			_refresh_enemy_row_for(u)
 			return 2
 	if u == player:
+		u.tick_buff()
 		_refresh_player()
 	return 0
 
@@ -755,7 +774,7 @@ func _player_attack(target: Unit, s: Dictionary, custom: bool = false) -> void:
 
 func _calc_player_damage(target: Unit, s: Dictionary) -> int:
 	var mult := float(s.get("mult", 1.0))
-	var base := float(player.atk) * mult
+	var base := float(player.atk + player.atk_buff) * mult
 	var ignore := float(s.get("ignore_def", 0.0))
 	var reduction := float(target.defense) * (1.0 - ignore) * 0.65
 	var dmg := int(maxf(1.0, base - reduction))
@@ -787,6 +806,8 @@ func _use_item(item_id: String) -> void:
 	match String(it.get("type", "")):
 		"heal":
 			var amount := int(it.get("healing", 0))
+			if amount <= 0:
+				amount = int(float(player.max_hp) * float(it.get("heal_pct", 0.0)))
 			var healed := player.heal(amount)
 			_log("Kamu meminum %s: +%d HP." % [it.get("name", item_id), healed])
 			Audio.heal()
@@ -803,6 +824,47 @@ func _use_item(item_id: String) -> void:
 			_log("Kamu bangkit dengan %s." % it.get("name", item_id))
 			Audio.heal()
 			Fx.burst(fx_layer, _unit_center(player), Color(1.0, 0.9, 0.6), 30, 160.0, 0.9)
+		"offense":
+			var target := _target_enemy()
+			if target == null:
+				_log("Tidak ada sasaran.")
+				return
+			var applied := false
+			if it.has("poison_dmg"):
+				target.add_status("poison", int(it.get("poison_turns", 3)), int(it.get("poison_dmg", 20)))
+				_log("%s memakai %s: keracunan!" % [player.display_name, it.get("name", item_id)])
+				applied = true
+			if it.has("burn_dmg"):
+				target.add_status("burn", int(it.get("burn_turns", 3)), int(it.get("burn_dmg", 20)))
+				_log("%s memakai %s: panas!" % [player.display_name, it.get("name", item_id)])
+				applied = true
+			if it.has("stun_chance") and randf() < float(it.get("stun_chance", 0.0)):
+				target.add_status("stun", 1)
+				_log("%s membuat %s bingung!" % [player.display_name, target.display_name])
+				Audio.stun()
+				applied = true
+			if it.has("freeze_chance") and randf() < float(it.get("freeze_chance", 0.0)):
+				target.add_status("stun", 1)
+				_log("%s membekukan %s!" % [player.display_name, target.display_name])
+				Audio.stun()
+				applied = true
+			if not applied:
+				_log("%s tidak menemukan efek pada %s." % [player.display_name, it.get("name", item_id)])
+			Audio.magic()
+		"buff":
+			player.apply_buff(
+				int(it.get("atk_boost", 0)),
+				int(it.get("def_boost", 0)),
+				int(it.get("spd_boost", 0)),
+				float(it.get("guard_boost", 0.0)),
+				float(it.get("dodge_chance", 0.0)),
+				int(it.get("turns", -1))
+			)
+			_log("%s menggunakan %s: buff aktif." % [player.display_name, it.get("name", item_id)])
+			Audio.magic()
+			Fx.ring(fx_layer, _unit_center(player), Color(0.75, 0.95, 1.0), 130.0, 0.6)
+		"special":
+			_log("%s belum bisa digunakan di pertempuran." % it.get("name", item_id))
 	_refresh_player()
 
 
@@ -846,6 +908,11 @@ func _enemy_turn(u: Unit) -> bool:
 		_log("%s menguatkan diri." % u.display_name)
 		Audio.magic()
 		_refresh_enemy_row_for(u)
+		return true
+	if player.dodge_chance > 0.0 and randf() < player.dodge_chance:
+		_log("Kau lolos dari serangan %s!" % u.display_name)
+		Audio.dodge()
+		Fx.burst(fx_layer, _unit_center(player), Color(0.8, 0.95, 1.0), 14, 100.0, 0.6)
 		return true
 	var dmg := _calc_enemy_damage(u, move)
 	_log("%s menyerangmu untuk %d damage." % [u.display_name, dmg])
@@ -901,10 +968,10 @@ func _choose_move(u: Unit) -> Dictionary:
 
 func _calc_enemy_damage(u: Unit, move: Dictionary) -> int:
 	var base := float(u.atk) * float(move.get("mult", 1.0))
-	var dmg := int(maxf(1.0, base - float(player.defense) * 0.6))
+	var dmg := int(maxf(1.0, base - (float(player.defense) + float(player.def_buff)) * 0.6))
 	dmg = int(dmg * randf_range(0.92, 1.08))
 	if player.guarding:
-		dmg = int(dmg * 0.2)
+		dmg = int(dmg * 0.2 * (1.0 - player.guard_boost))
 		player.guarding = false
 	return maxi(1, dmg)
 

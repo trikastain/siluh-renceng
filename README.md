@@ -13,7 +13,9 @@ Atau buka folder ini di editor Godot 4.3 lalu jalankan skenario utama.
 ## Fitur
 
 - Peta dunia dengan simpul cerita, kamp, pertempuran, dan gerbang akhir.
-- Empat area: Simpang Tiga, Pegunungan Ungu, Kuil Batu, dan Lembah Bulan.
+- 14 area: Simpang Tiga, Pegunungan Ungu, Kuil Batu, Lembah Bulan, Rawa Lumpur,
+  Gurun Kuno, Puncak Beku, Gunung Api, Laut Bambu, Kota Terlupakan, Alam Roh,
+  Gua Kristal, Hutan Dalam, dan Kuil Tertutup.
 - Sistem pertarungan turn-based: serangan dasar, keahlian, item, dan lolos.
 - **Qi Resonance**: sistem elemen (Api, Air, Tanah, Bambu, Baja, Fisik) yang mempengaruhi kerusakan berdasarkan kelemahan/kekuatan musuh.
 - Penyimpanan otomatis/manual, status pahlawan, toko, dan pengaturan suara/layar penuh.
@@ -55,6 +57,27 @@ Atau buka folder ini di editor Godot 4.3 lalu jalankan skenario utama.
 Keahlian baru terbuka pada level 5 (Tebas Kerak), 6 (Air Sumur), 7 (Serang Garuda),
 dan 3 (Mantra Kerang). Semua item baru terjual di toko kamp.
 
+## Perluasan tujuh area
+
+Ekspansi ini menambahkan 29 simpul, 21 musuh (7 bos + 14 minion), 10 keahlian,
+8 item, 7 ikon area, dan 7 sprite boss. Semua area memakai latar dan musik
+berbasis tema yang sudah tersedia, sehingga konsisten dengan aset yang ada.
+
+| Area | Simpul | Boss |
+| --- | --- | --- |
+| Gunung Api | Pintu Lava, Nama dalam Lava, Kamp Api | Raja Lava |
+| Laut Bambu | Pintu Bambu, Hutan yang Menyatu, Kamp Bambu | Naga Bambu |
+| Kota Terlupakan | Pintu Kota, Bangunan yang Tidur, Kamp Batu | Dosa Kuno |
+| Alam Roh | Pintu Roh, Antara Dua Dunia, Kamp Roh | Penjaga Cahaya |
+| Gua Kristal | Pintu Kristal, Daging Cahaya, Kamp Kristal | Ratu Kristal |
+| Hutan Dalam | Pintu Rimba, Rimba yang Tak Pernah Berhenti, Kamp Hutan | Pohon Hidup |
+| Kuil Tertutup | Pintu Tertutup, Pintu yang Tidak Pernah Dibuka, Kamp Suci | Penjaga Pintu |
+
+Keahlian baru: Goris Lava, Rongga Naga, Timbang Sejarah, Nyanyian Roh,
+Ruang Kristal, Mengalir Akar, Mantel Kuil, Fanfar Lava, Derai Bambu, dan
+Diam Kuil. Item baru: Ramuan Lava, Bunga Naga, Kerang Roh, Batu Kristal,
+Minyak Bambu, Es Kristal, Darma Hutan, dan Kunci Kuil.
+
 ## Meng-generate ulang aset
 
 Semua gambar dan suara asli diproduksi oleh skrip Python di `tools/`:
@@ -63,20 +86,31 @@ Semua gambar dan suara asli diproduksi oleh skrip Python di `tools/`:
 python3 tools/gen_art.py
 python3 tools/gen_characters.py
 python3 tools/gen_audio.py
+python3 tools/gen_expansion_assets.py
 ```
 
 Untuk mengembalikan aset baru saja, import modulnya dan panggil fungsi yang sesuai
-(`valley_bg()`, `larva()`, `hantu()`, `penjaga()`, `make_track("area4", ...)`).
+(`valley_bg()`, `larva()`, `hantu()`, `penjaga()`, `make_track("area4", ...)`,
+`gen_boss_variant("boss_lava", "api", 0)`, dan `icon("lava", draw_fn)`).
+
+Setelah menambah aset PNG, jalankan `godot --headless --path . --import` agar
+file `.import` dibuat sebelum menjalankan tes.
 
 ## Tes
 
 ```bash
 godot --headless --path . --script res://tools/test_content.gd
 godot --headless --path . res://tools/test_map.tscn
+godot --headless --path . res://tools/test_expansion.tscn
+godot --headless --path . res://tools/test_title.tscn
+godot --headless --path . res://tools/test_flow.tscn
 ```
 
 Tes pertama memvalidasi data, aset, dan keterkaitan konten. Tes kedua membangun peta
-dan mensimulasikan penutupan jalur sampai simpul akhir.
+dan mensimulasikan penutupan jalur sampai simpul akhir. Tes ketiga memverifikasi
+konten tujuh area baru, termasuk pertempuran, kamp, dan dialog. Tes keempat
+memeriksa layar utama, menu, dan overlay pengaturan. Tes kelima memeriksa alur
+utama dari layar awal ke peta di simpul prologu.
 
 ## Qi Resonance (Resonansi Qi)
 
